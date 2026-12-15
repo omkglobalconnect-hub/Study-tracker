@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>رحلة إنهاء التراكمات 🎯</title>
+<meta name="claude:search" content="تطبيق عربي داكن لتتبع إنجاز الدروس المتراكمة في الفيزياء والإنجليزي والعربي والتاريخ. يعرض نسبة الإنجاز لكل مادة، مع ملاحظات وتواريخ وتصفية وإضافة وحذف الدروس. يشبه قائمة مهام أو متتبع دراسة.">
+<style>
+:root{color-scheme:dark;--bg:#0d1117;--card:#161b22;--card2:#1c232d;--line:#2a3340;--tx:#e6edf3;--mut:#8b98a8;--ok:#2ea043;--no:#e5534b;--phy:#4c9aff;--eng:#3fb950;--ara:#f0883e;--his:#a371f7;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at 20% 0,#16213a 0,var(--bg) 45%) fixed;color:var(--tx);font-family:"Segoe UI",Tahoma,"Noto Naskh Arabic",Arial,sans-serif;line-height:1.6}
+.wrap{max-width:980px;margin:auto;padding:18px 14px 60px}
+h1{font-size:clamp(1.5rem,5vw,2.3rem);margin:8px 0 4px;text-align:center}
+.sub{text-align:center;color:var(--mut);margin:0 0 18px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;text-align:center;transition:transform .2s}
+.stat:hover{transform:translateY(-3px)}
+.stat b{display:block;font-size:1.9rem}
+.stat span{color:var(--mut);font-size:.9rem}
+.bar{height:16px;background:var(--card2);border-radius:99px;overflow:hidden;margin:14px 0;border:1px solid var(--line)}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#2ea043,#56d364);border-radius:99px;transition:width .5s ease}
+.msg{display:none;background:linear-gradient(135deg,#1f6f3a,#2ea043);padding:16px;border-radius:16px;text-align:center;font-size:1.2rem;margin:12px 0;animation:pop .5s}
+@keyframes pop{from{transform:scale(.9);opacity:0}to{transform:scale(1);opacity:1}}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0;align-items:center}
+button,select,input,textarea{font:inherit;color:var(--tx)}
+.btn{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:8px 14px;cursor:pointer;transition:.2s}
+.btn:hover{border-color:#556;transform:translateY(-1px)}
+.btn.on{background:#26436e;border-color:var(--phy)}
+.btn.danger{color:#ff8b84}
+.add{display:flex;flex-wrap:wrap;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:16px}
+.add input,.add select{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.add input{flex:1;min-width:160px}
+.sec{background:var(--card);border:1px solid var(--line);border-radius:18px;margin:16px 0;overflow:hidden;border-top:4px solid var(--c)}
+.sh{padding:14px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.sh h2{margin:0;font-size:1.25rem;color:var(--c)}
+.sp{display:flex;align-items:center;gap:8px;min-width:150px;flex:1;max-width:280px}
+.sp .bar{margin:0;height:10px;flex:1}
+.sp .bar i{background:var(--c)}
+.les{margin:8px 12px;background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:10px 12px;transition:.3s;animation:pop .3s}
+.les.done{background:#12301d;border-color:var(--ok)}
+.les.no{border-color:#6b2b28;background:#2a1a1b}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.name{font-weight:600;flex:1;min-width:140px}
+.les.done .name{color:#7ee08f}
+.acts{display:flex;gap:6px}
+.s{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:6px 12px;cursor:pointer;transition:.2s}
+.s.ok.act{background:var(--ok);border-color:var(--ok)}
+.s.bad.act{background:var(--no);border-color:var(--no)}
+.det{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.det textarea,.det input{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:6px 10px}
+.det textarea{flex:1;min-width:200px;height:38px;resize:vertical}
+.tabs{display:flex;gap:8px;justify-content:center;margin-bottom:14px}.tabs .btn{flex:1;max-width:220px;font-weight:700}
+.day{--c:#4c9aff}.day.full{--c:#3fb950}.day .sh h2{font-size:1.15rem}.sel{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:6px 8px}
+.tabs{flex-wrap:wrap}.box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin:14px 0}.box h3{margin:0 0 8px}.big{font-size:3.4rem;font-weight:800;text-align:center;font-variant-numeric:tabular-nums;color:#79c0ff}
+.badges{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}.bd{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center;font-size:.85rem}.bd b{display:block;font-size:1.8rem}.bd.off{opacity:.35;filter:grayscale(1)}
+.hb{display:flex;gap:8px;align-items:center;padding:6px 0;cursor:pointer}.hb input{width:20px;height:20px;accent-color:#2ea043}.quote{text-align:center;font-size:1.1rem;color:#d2a8ff}
+#toast{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:#238636;color:#fff;padding:10px 18px;border-radius:99px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:20;max-width:90%;text-align:center}
+.empty{color:var(--mut);padding:10px 16px 16px}
+.x{background:none;border:0;cursor:pointer;font-size:1.1rem;opacity:.7}
+.x:hover{opacity:1}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>رحلة إنهاء التراكمات 🎯</h1>
+  <p class="sub">خطوة بخطوة… وستنهي كل شيء 💪</p>
+
+  <div class="tabs"><button class="btn on" data-v="list">📋 الدروس</button><button class="btn" data-v="sched">🗓️ الجدول (10 أيام)</button><button class="btn" data-v="focus">🔥 الالتزام</button></div>
+  <div class="stats">
+    <div class="stat"><b id="sTotal">0</b><span>📚 إجمالي الدروس</span></div>
+    <div class="stat"><b id="sDone" style="color:#56d364">0</b><span>✅ المكتملة</span></div>
+    <div class="stat"><b id="sLeft" style="color:#ff8b84">0</b><span>⏳ المتبقية</span></div>
+    <div class="stat"><b id="sPct">0%</b><span>📈 نسبة الإنجاز</span></div>
+  </div>
+  <div class="bar"><i id="mainBar"></i></div>
+  <div class="msg" id="cheer">🎉 مبروك! أنهيت جميع التراكمات! أنت بطل حقيقي 🏆🔥</div>
+
+  <div id="viewList"><div class="add">
+    <input id="newName" placeholder="اسم الدرس الجديد…" maxlength="80">
+    <select id="newSub"></select>
+    <button class="btn" id="addBtn">➕ إضافة درس</button>
+  </div>
+
+  <div class="tools">
+    <button class="btn on" data-f="all">🗂️ الكل</button>
+    <button class="btn" data-f="done">✅ المكتملة</button>
+    <button class="btn" data-f="left">⏳ المتبقية</button>
+    <span style="flex:1"></span>
+    <button class="btn danger" id="resetBtn">🔄 إعادة تعيين الحالات</button>
+  </div>
+
+  <div id="app"></div></div><div id="viewSched" style="display:none"></div><div id="viewFocus" style="display:none"></div><div id="toast"></div>
+</div>
+
+<script>
+const SUBJ={phy:{n:'الفيزياء',e:'🔵',c:'#4c9aff'},eng:{n:'الإنجليزي',e:'🟢',c:'#3fb950'},ara:{n:'العربي',e:'🟠',c:'#f0883e'},his:{n:'التاريخ',e:'🟣',c:'#a371f7'}};
+const INIT={
+phy:['مراجعة شرح الفصل الثاني','البندول البسيط','القدرة والكفاءة','الموجات الجيبية','كمية التحرك والطاقة','تداخل الموجات','حفظ كمية التحرك','انكسار الموجات','كمية التحرك والطاقة الميكانيكية','تداخل موجات الصوت','الحركة الدائرية','تأثير دوبلر','الحركة الدائرية (2)','القصور الذاتي','قوانين كبلر'],
+eng:['Unit 4.1','Unit 4.2','Unit 4.3','Unit 4.4 + 4.5','Unit 3 Revision'],
+ara:['درس 1','درس 2','درس 3','درس 4','درس 5','درس 6'],
+his:['الدرس 1','الأسبوع 11','الأسبوع 13','مراجعة شهر نوفمبر']};
+const KEY='backlog-journey-v1';
+let lessons=[],filter='all',uid=1,plan=null,view='list',meta={start:'',sess:{},habit:{}};
+
+function seed(){lessons=[];for(const k in INIT)INIT[k].forEach(t=>lessons.push({id:uid++,s:k,t,st:null,note:'',date:''}));}
+function load(){
+  try{const r=localStorage.getItem(KEY);if(r){const d=JSON.parse(r);if(Array.isArray(d.lessons)){lessons=d.lessons;uid=d.uid||lessons.reduce((m,l)=>Math.max(m,l.id),0)+1;plan=Array.isArray(d.plan)?d.plan:null;meta=Object.assign(meta,d.meta||{});return}}}catch(e){}
+  seed();
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({lessons,uid,plan,meta}))}catch(e){}}
+const $=id=>document.getElementById(id);
+function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+
+function stats(){
+  const t=lessons.length,d=lessons.filter(l=>l.st==='done').length,p=t?Math.round(d/t*100):0;
+  $('sTotal').textContent=t;$('sDone').textContent=d;$('sLeft').textContent=t-d;$('sPct').textContent=p+'%';
+  $('mainBar').style.width=p+'%';
+  $('cheer').style.display=(t>0&&d===t)?'block':'none';
+}
+function render(){if(view==='focus'){stats();renderFocus();return}if(view==='sched'){stats();renderSched();return}
+  stats();
+  const app=$('app');app.innerHTML='';
+  for(const k in SUBJ){
+    const S=SUBJ[k],all=lessons.filter(l=>l.s===k),dn=all.filter(l=>l.st==='done').length,p=all.length?Math.round(dn/all.length*100):0;
+    const sec=el('section','sec');sec.style.setProperty('--c',S.c);
+    const h=el('div','sh');
+    h.appendChild(el('h2',null,S.e+' '+S.n+' ('+dn+'/'+all.length+')'));
+    const sp=el('div','sp');const b=el('div','bar');const i=el('i');i.style.width=p+'%';b.appendChild(i);sp.appendChild(b);sp.appendChild(el('span',null,p+'%'));
+    h.appendChild(sp);sec.appendChild(h);
+    const shown=all.filter(l=>filter==='all'||(filter==='done'?l.st==='done':l.st!=='done'));
+    if(!shown.length)sec.appendChild(el('div','empty',all.length?'لا توجد دروس في هذا التصفية':'لا توجد دروس بعد'));
+    shown.forEach(l=>sec.appendChild(card(l)));
+    app.appendChild(sec);
+  }
+}
+function card(l){
+  const c=el('div','les'+(l.st==='done'?' done':l.st==='no'?' no':''));
+  const r=el('div','row');
+  r.appendChild(el('div','name',(l.st==='done'?'✅ ':'')+l.t));
+  const a=el('div','acts');
+  const ok=el('button','s ok'+(l.st==='done'?' act':''),'✅ تم');
+  ok.onclick=()=>{l.st='done';if(!l.date)l.date=today();save();doneMsg(l);render()};
+  const no=el('button','s bad'+(l.st==='no'?' act':''),'❌ لم يتم');
+  no.onclick=()=>{l.st='no';save();render()};
+  const x=el('button','x','🗑️');x.title='حذف الدرس';
+  x.onclick=()=>{if(confirm('حذف هذا الدرس؟')){lessons=lessons.filter(z=>z.id!==l.id);save();render()}};
+  a.append(ok,no,x);r.appendChild(a);c.appendChild(r);
+  const d=el('div','det');
+  const ta=el('textarea');ta.placeholder='📝 ملاحظات (اختياري)';ta.value=l.note;
+  ta.oninput=()=>{l.note=ta.value;save()};
+  const lb=el('label',null,'📅 تاريخ الانتهاء ');lb.style.color='var(--mut)';
+  const di=el('input');di.type='date';di.value=l.date;
+  di.onchange=()=>{l.date=di.value;save()};
+  lb.appendChild(di);d.append(ta,lb);c.appendChild(d);
+  return c;
+}
+// init
+const sel=$('newSub');for(const k in SUBJ){const o=el('option',null,SUBJ[k].e+' '+SUBJ[k].n);o.value=k;sel.appendChild(o)}
+$('addBtn').onclick=()=>{
+  const t=$('newName').value.trim();if(!t){$('newName').focus();return}
+  lessons.push({id:uid++,s:sel.value,t,st:null,note:'',date:''});$('newName').value='';save();render();
+};
+$('newName').addEventListener('keydown',e=>{if(e.key==='Enter')$('addBtn').click()});
+document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{
+  filter=b.dataset.f;document.querySelectorAll('[data-f]').forEach(x=>x.classList.toggle('on',x===b));render();
+});
+$('resetBtn').onclick=()=>{
+  if(confirm('سيتم إلغاء حالة كل الدروس (مع حذف الملاحظات والتواريخ). متأكد؟')){
+    lessons.forEach(l=>{l.st=null;l.note='';l.date=''});save();render();
+  }
+};
+function genPlan(){
+  const arr=[];
+  Object.keys(SUBJ).forEach(k=>{const a=lessons.filter(l=>l.s===k);a.forEach((l,i)=>arr.push({id:l.id,key:(i+.5)/a.length}))});
+  arr.sort((a,b)=>a.key-b.key);
+  plan=[];for(let i=0;i<arr.length;i+=3)plan.push(arr.slice(i,i+3).map(x=>x.id));
+  save();
+}
+function renderSched(){
+  const box=$('viewSched');box.innerHTML='';
+  const by={};lessons.forEach(l=>by[l.id]=l);
+  plan=plan.map(d=>d.filter(id=>by[id])).filter(d=>d.length);
+  const inPlan=new Set(plan.flat());
+  const bar=el('div','tools');
+  bar.appendChild(el('span',null,'📆 '+plan.length+' أيام × 3 دروس تقريبًا — اضغط تم / لم يتم لكل درس'));
+  const sp=el('span');sp.style.flex='1';bar.appendChild(sp);
+  const g=el('button','btn','🔀 إعادة ترتيب الجدول');
+  g.onclick=()=>{if(confirm('سيُعاد توزيع كل الدروس على الأيام (3 دروس في اليوم). متأكد؟')){genPlan();render()}};
+  bar.appendChild(g);box.appendChild(bar);
+  plan.forEach((ids,i)=>{
+    const dn=ids.filter(id=>by[id].st==='done').length,full=dn===ids.length;
+    const sec=el('section','sec day'+(full?' full':''));
+    const h=el('div','sh');h.appendChild(el('h2',null,(full?'🎉 ':'📅 ')+'اليوم '+(i+1)+' ('+dn+'/'+ids.length+')'));
+    const p=Math.round(dn/ids.length*100);
+    const s=el('div','sp');const b=el('div','bar');const f=el('i');f.style.width=p+'%';b.appendChild(f);s.appendChild(b);s.appendChild(el('span',null,p+'%'));
+    h.appendChild(s);sec.appendChild(h);
+    ids.forEach(id=>{const l=by[id],c=card(l),nm=c.querySelector('.name');nm.textContent=SUBJ[l.s].e+' '+SUBJ[l.s].n+' — '+nm.textContent;sec.appendChild(c)});
+    box.appendChild(sec);
+  });
+  const rest=lessons.filter(l=>!inPlan.has(l.id));
+  if(rest.length){
+    const sec=el('section','sec');sec.style.setProperty('--c','#8b98a8');
+    const h=el('div','sh');h.appendChild(el('h2',null,'📌 دروس مضافة غير مجدولة'));sec.appendChild(h);
+    rest.forEach(l=>{
+      const c=card(l),nm=c.querySelector('.name');nm.textContent=SUBJ[l.s].e+' '+SUBJ[l.s].n+' — '+nm.textContent;
+      const s=el('select','sel');const o0=el('option',null,'ضمّه ليوم…');o0.value='';s.appendChild(o0);
+      for(let i=0;i<=plan.length;i++){const o=el('option',null,i<plan.length?'اليوم '+(i+1):'يوم جديد');o.value=i;s.appendChild(o)}
+      s.onchange=()=>{if(s.value==='')return;const i=+s.value;if(i>=plan.length)plan.push([l.id]);else plan[i].push(l.id);save();render()};
+      c.querySelector('.det').appendChild(s);sec.appendChild(c);
+    });
+    box.appendChild(sec);
+  }
+}
+document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{
+  view=b.dataset.v;document.querySelectorAll('[data-v]').forEach(x=>x.classList.toggle('on',x===b));
+  $('viewList').style.display=view==='list'?'':'none';$('viewSched').style.display=view==='sched'?'':'none';$('viewFocus').style.display=view==='focus'?'':'none';render();
+});
+function today(){return new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10)}
+function addDays(d,n){const x=new Date(d+'T00:00:00Z');x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10)}
+function dayDiff(a,b){return Math.round((new Date(b+'T00:00:00Z')-new Date(a+'T00:00:00Z'))/864e5)}
+function streak(){const s=new Set(lessons.filter(l=>l.st==='done'&&l.date).map(l=>l.date));let d=today(),n=0;if(!s.has(d))d=addDays(d,-1);while(s.has(d)){n++;d=addDays(d,-1)}return n}
+let tt;function toast(m){const t=$('toast');t.textContent=m;t.style.opacity=1;clearTimeout(tt);tt=setTimeout(()=>{t.style.opacity=0},3200)}
+function doneMsg(l){const ids=(plan||[]).find(d=>d.includes(l.id));const M=['برافو عليك! 👏','درس خلص 💪 كمّل!','انت بتقرّب من الهدف 🔥','ممتاز! خطوة كمان ✅'];
+  if(ids&&ids.every(id=>{const z=lessons.find(q=>q.id===id);return z&&z.st==='done'}))toast('🎉 خلصت دروس اليوم كلها! استاهل مكافأة');else toast(M[Math.floor(Math.random()*M.length)])}
+const PRE={a:[25,5],b:[40,10],c:[50,10]};
+let tm={pre:'b',mode:'work',left:2400,run:false,end:0};
+function tmSet(){tm.left=PRE[tm.pre][tm.mode==='work'?0:1]*60}
+function mmss(s){return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+function tmUI(){const d=$('tmDisp');if(d){d.textContent=mmss(tm.left);$('tmMode').textContent=tm.mode==='work'?'📖 وقت التركيز':'☕ وقت الاستراحة';$('tmBtn').textContent=tm.run?'⏸️ إيقاف مؤقت':'▶️ ابدأ'}
+  document.title=tm.run?mmss(tm.left)+(tm.mode==='work'?' 📖':' ☕')+' رحلة إنهاء التراكمات':'رحلة إنهاء التراكمات 🎯'}
+function beep(){try{const a=new (window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.connect(g);g.connect(a.destination);o.frequency.value=880;g.gain.value=.2;o.start();setTimeout(()=>{o.stop();a.close()},700)}catch(e){}}
+setInterval(()=>{if(!tm.run)return;tm.left=Math.max(0,Math.ceil((tm.end-Date.now())/1000));
+  if(tm.left<=0){beep();tm.run=false;
+    if(tm.mode==='work'){const T=today();meta.sess[T]=(meta.sess[T]||0)+1;save();toast('🍅 خلصت جلسة تركيز! خد استراحة');tm.mode='brk'}else{toast('☕ الاستراحة خلصت، يلا نكمّل 💪');tm.mode='work'}
+    tmSet();if(view==='focus')render()}
+  tmUI()},500);
+const QU=['مش لازم تخلّص كله النهارده، لازم تخلّص اللي عليك النهارده.','الخطوة الصغيرة اللي بتتعمل كل يوم أحسن من حماس بيوم وكسل بعشرة.','ابدأ دلوقتي، والحماس هييجي وانت شغال.','كل درس بتعلّم عليه «تم» هو وعد وفّيت بيه لنفسك.','التعب مؤقت، لكن الراحة بعد الإنجاز بتفضل.','ما تقارنش نفسك بحد، قارن نفسك بإمبارح.','10 أيام بس وتبقى فاضي من كل التراكمات 🎯'];
+const HB=['✋ أتعهّد أخلّص دروس اليوم قبل أي حاجة تانية','📵 الموبايل بعيد وقت المذاكرة','💧 شربت مية وكلت كويس','😴 هنام بدري النهارده'];
+function renderFocus(){
+  const box=$('viewFocus');box.innerHTML='';
+  const T=today(),total=lessons.length,done=lessons.filter(l=>l.st==='done').length;
+  const by={};lessons.forEach(l=>by[l.id]=l);plan=plan.map(d=>d.filter(id=>by[id])).filter(d=>d.length);
+  const doneToday=lessons.filter(l=>l.st==='done'&&l.date===T).length,sess=meta.sess[T]||0,st=streak();
+  const allSess=Object.values(meta.sess).reduce((a,b)=>a+b,0);
+  let dayNo=0,status='📅 حدّد أول يوم في الجدول علشان أحسبلك الأيام والمعدل';
+  const exp=n=>plan.slice(0,Math.max(0,n)).reduce((a,d)=>a+d.length,0);
+  if(meta.start){dayNo=dayDiff(meta.start,T)+1;
+    if(dayNo<1)status='⏳ الجدول هيبدأ بعد '+(1-dayNo)+' يوم';
+    else{const left=plan.length-dayNo,diff=exp(dayNo)-done;
+      status=(left>0?'📆 اليوم '+dayNo+' من '+plan.length+' — باقي '+left+' يوم':left===0?'📆 ده آخر يوم في الجدول! 🔥':'⌛ الجدول عدّى بـ '+(-left)+' يوم')+' | '+(diff>0?'⚠️ متأخر '+diff+' درس — عوّضهم النهارده':diff<0?'🚀 سابق الجدول بـ '+(-diff)+' درس':'✅ ماشي زي الساعة')}}
+  if(total>0&&done===total)status='🏆 خلصت كل التراكمات! مبروك';
+  const qi=Math.floor(Date.now()/864e5)%QU.length;
+  box.innerHTML=`<div class='box'><h3>📍 وضعك دلوقتي</h3><p>${status}</p><label>🗓️ أول يوم في الجدول: <input type='date' id='stDate' class='sel' value='${meta.start}'></label> <button class='btn' id='stToday'>النهارده</button></div>
+<div class='stats'><div class='stat'><b>🔥 ${st}</b><span>أيام متتالية</span></div><div class='stat'><b>✅ ${doneToday}</b><span>دروس النهارده</span></div><div class='stat'><b>🍅 ${sess}</b><span>جلسات تركيز النهارده</span></div></div>
+<div class='box'><h3>⏱️ مؤقّت التركيز</h3><div id='tmMode' class='sub'></div><div class='big' id='tmDisp'></div><div class='tools' style='justify-content:center'><button class='btn on' id='tmBtn'></button><button class='btn' id='tmReset'>🔄 إعادة</button><select class='sel' id='tmPre'><option value='a'>25 تركيز / 5 راحة</option><option value='b'>40 تركيز / 10 راحة</option><option value='c'>50 تركيز / 10 راحة</option></select></div></div>
+<div class='box' id='goal'><h3>🎯 هدف النهارده</h3></div>
+<div class='box' id='habits'><h3>💎 التزامات اليوم</h3></div>
+<div class='box'><h3>🏅 إنجازاتك</h3><div class='badges' id='badges'></div></div>
+<div class='box quote'>💬 ${QU[qi]}</div>`;
+  $('tmPre').value=tm.pre;
+  $('stDate').onchange=e=>{meta.start=e.target.value;save();render()};
+  $('stToday').onclick=()=>{meta.start=T;save();render()};
+  $('tmBtn').onclick=()=>{if(tm.run){tm.run=false}else{tm.end=Date.now()+tm.left*1000;tm.run=true}tmUI()};
+  $('tmReset').onclick=()=>{tm.run=false;tmSet();tmUI()};
+  $('tmPre').onchange=e=>{tm.pre=e.target.value;tm.run=false;tmSet();tmUI()};
+  let gi=-1;if(plan.length){gi=dayNo>=1?Math.min(dayNo,plan.length)-1:plan.findIndex(d=>!d.every(id=>by[id].st==='done'));if(gi<0)gi=0}
+  const goal=$('goal');
+  if(gi<0)goal.appendChild(el('p','empty','مفيش جدول لسه'));
+  else{goal.firstChild.textContent='🎯 هدف النهارده — اليوم '+(gi+1);
+    plan[gi].forEach(id=>{const l=by[id],c=card(l),nm=c.querySelector('.name');nm.textContent=SUBJ[l.s].e+' '+SUBJ[l.s].n+' — '+nm.textContent;goal.appendChild(c)})}
+  const hb=meta.habit[T]||[false,false,false,false],hz=$('habits');
+  HB.forEach((t,i)=>{const lb=el('label','hb'),cb=el('input');cb.type='checkbox';cb.checked=!!hb[i];
+    cb.onchange=()=>{hb[i]=cb.checked;meta.habit[T]=hb;save();if(hb.every(Boolean))toast('💎 التزمت بكل حاجة النهارده، شغل عالي!')};
+    lb.append(cb,el('span',null,t));hz.appendChild(lb)});
+  const B=[[done>=1,'🌱','أول درس'],[done>=5,'⭐','5 دروس'],[done>=10,'🔥','10 دروس'],[done>=15,'💪','15 درس'],[done>=20,'🚀','20 درس'],[total>0&&done===total,'🏆','خلصت كله'],[st>=3,'📆','3 أيام متتالية'],[allSess>=1,'🍅','أول جلسة تركيز'],[allSess>=10,'🧠','10 جلسات']];
+  B.forEach(([ok,ic,tx])=>{const d=el('div','bd'+(ok?'':' off'));d.appendChild(el('b',null,ic));d.appendChild(el('span',null,tx));$('badges').appendChild(d)});
+  tmUI();
+}
+load();if(!plan)genPlan();render();
+</script>
+</body>
+</html>
